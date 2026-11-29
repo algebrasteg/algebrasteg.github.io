@@ -408,7 +408,7 @@
   }
   function egenInmatning(buf) {
     runda = { egen: true, nr: 0, res: [], sett: {} };
-    document.body.classList.add('spelar');
+    document.body.classList.add('spelar'); iOvning();
     T = { typ: 'inmatning', steg: 'inmatning', buf: buf || '', msg: 'Skriv ett <b>uttryck</b> som du vill förenkla, till exempel 3x + 5 ' + MI + ' x + 2, eller en <b>ekvation</b> som du vill lösa, till exempel 2(x + 3) = 4x ' + MI + ' 2.', msgKl: '' };
     rita();
     try { R.scrollIntoView({ block: 'start' }); } catch (e) {}
@@ -479,9 +479,18 @@
     if (eg) document.getElementById('aStart').textContent = 'Skriv din uppgift';
   }
 
+  // Tillbaka: valen ligger ett steg bakåt i webbläsarens historik, så att även
+  // webbläsarens bakåtknapp och bakåtsvepet (iPad, mobil) leder till valen.
+  function iOvning() { try { if (!(history.state && history.state.alg)) history.pushState({ alg: 1 }, ''); } catch (e) {} }
+  function tillbaka() { try { if (history.state && history.state.alg) { history.back(); return; } } catch (e) {} startvy(); }
+  window.addEventListener('popstate', function (e) {
+    if (e.state && e.state.alg) { if (!runda) { try { history.back(); } catch (x) {} } return; }
+    if (runda) startvy();
+  });
+
   function startaRunda() {
     runda = { nr: 0, res: [], sett: {} };
-    document.body.classList.add('spelar');
+    document.body.classList.add('spelar'); iOvning();
     setTimeout(function () { try { R.scrollIntoView({ block: 'start', behavior: 'instant' }); } catch (e) { R.scrollIntoView(true); } }, 0);
     nyUppgift();
   }
@@ -540,9 +549,9 @@
     }).join('') + '</div>';
   }
   function chip() {
-    if (V.typ === 'egen') return '<div class="v-bar"><div class="v-chip"><b>Egen uppgift</b>' + (T && T.typ === 'ekvation' ? ' · ' + (flytta() ? 'Flytta över' : 'Balansmetoden') : '') + '</div><button class="v-byt" id="aByt">Byt</button></div>';
+    if (V.typ === 'egen') return '<div class="v-bar"><div class="v-chip"><b>Egen uppgift</b>' + (T && T.typ === 'ekvation' ? ' · ' + (flytta() ? 'Flytta över' : 'Balansmetoden') : '') + '</div><button class="v-byt" id="aByt" aria-label="Tillbaka till valen">\u2190 Tillbaka</button></div>';
     var nv = NIV[V.typ][V.niv - 1];
-    return '<div class="v-bar"><div class="v-chip"><b>' + (V.typ === 'forenkla' ? 'Förenkla uttryck' : 'Ekvationer') + '</b> · Nivå ' + V.niv + ': ' + nv[0] + ' · ' + (V.lage === 'steg' ? 'Steg för steg' : 'Själv') + (flytta() ? ' · Flytta över' : '') + '</div><button class="v-byt" id="aByt">Byt</button></div>';
+    return '<div class="v-bar"><div class="v-chip"><b>' + (V.typ === 'forenkla' ? 'Förenkla uttryck' : 'Ekvationer') + '</b> · Nivå ' + V.niv + ': ' + nv[0] + ' · ' + (V.lage === 'steg' ? 'Steg för steg' : 'Själv') + (flytta() ? ' · Flytta över' : '') + '</div><button class="v-byt" id="aByt" aria-label="Tillbaka till valen">\u2190 Tillbaka</button></div>';
   }
 
   function rita() {
@@ -641,7 +650,7 @@
 
   /* ---------- händelser ---------- */
   function koppla() {
-    var b = document.getElementById('aByt'); if (b) b.onclick = startvy;
+    var b = document.getElementById('aByt'); if (b) b.onclick = tillbaka;
     R.querySelectorAll('[data-k]').forEach(function (k) { k.onclick = function () { tangent(k.dataset.k); }; });
     R.querySelectorAll('[data-r]').forEach(function (r) { r.onclick = function () { T.akt = +r.dataset.r; rita(); }; });
     R.querySelectorAll('[data-op]').forEach(function (o) { o.onclick = function () { T.op = o.dataset.op; rita(); }; });
@@ -1017,8 +1026,8 @@
     for (var i = 0; i < 3; i++) h += i < stj ? '★' : '<i>★</i>';
     h += '</div><div class="up-knappar"><button class="up-angra" id="aByt2">Byt övning</button><button class="up-nasta" id="aIgen">Fem nya uppgifter</button></div></div>';
     R.innerHTML = h; T = null;
-    document.getElementById('aByt').onclick = startvy;
-    document.getElementById('aByt2').onclick = startvy;
+    document.getElementById('aByt').onclick = tillbaka;
+    document.getElementById('aByt2').onclick = tillbaka;
     document.getElementById('aIgen').onclick = startaRunda;
   }
 
