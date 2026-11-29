@@ -1,6 +1,6 @@
 // Algebrasteg – offline-stöd. VERSION byts automatiskt av bygg.py.
-const VERSION = 'alg-5df3aa05';
-const FILER = ['./', 'index.html', 'stil.css?v=5df3aa05', 'app.css?v=5df3aa05', 'algebra.js?v=5df3aa05', 'manifest.webmanifest',
+const VERSION = 'alg-5df3aa06';
+const FILER = ['./', 'index.html', 'stil.css?v=5df3aa06', 'app.css?v=5df3aa06', 'algebra.js?v=5df3aa06', 'manifest.webmanifest',
   'bilder/kompass.png', 'bilder/ikon-192.png', 'bilder/ikon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILER)).then(() => self.skipWaiting()));
