@@ -784,13 +784,21 @@
     T.flyttSymb = symb;
     rita();
   }
+  // vad eleven ska göra härnäst i Flytta över
+  function flyttFraga() {
+    var X = harX(T.L) && !harX(T.R) ? T.L : (harX(T.R) && !harX(T.L) ? T.R : null);
+    if (X && !X.b && !X.f && X.d > 1) return 'Nu ska <i>x</i> stå ensamt. Tryck på talet som <i>x</i> divideras med, så flyttar du över det.';
+    if (X && !X.b && !X.f) return 'Nu ska <i>x</i> stå ensamt. Tryck på talet som multipliceras med <i>x</i>, så flyttar du över det.';
+    return 'Vilken term vill du <b>flytta över</b> till andra sidan? Tryck på den.';
+  }
   function flyttKlar() {
     var r = T.rutor[0], m = T.flyttM;
     var fyllt = T.flyttMall.replace('{R0}', '<span class="opv op-' + ({ '+': 'add', '-': 'sub', '*': 'mul', '/': 'div' })[m.op] + '">' + (m.op === '+' || m.op === '-' ? (r.v < 0 ? MI : '+') + ' ' + (m.x ? (m.n === 1 ? '' : m.n) + '<i>x</i>' : m.n) : m.n) + '</span>').replace(/<span class="tx"><i>x<\/i><\/span>(?=<\/span><span class="lk">|<\/span>$)/, function (x) { return m.x ? '' : x; });
     T.flyttRad = fyllt;
     T.flyttForkl = 'Det är samma sak som balansmetoden: ' + bada(m, m.x ? (m.n === 1 ? '' : m.n) + 'x' : m.n, false) + '.';
     fortsatt(m);
-    meddela('Rätt! ' + T.flyttForkl + ' ' + (T.steg === 'fyll' ? 'Räkna nu ut den nya ekvationen.' : ''), 'ok');
+    var efter = T.steg === 'fyll' ? 'Räkna nu ut den nya ekvationen.' : (T.steg === 'op' ? flyttFraga() : T.msg);
+    meddela('Rätt! ' + T.flyttForkl + ' ' + efter, T.steg === 'klar' ? 'klar' : 'ok');
   }
   function mallSida(gml, ny, m) {
     if (ny.f) return sidaHtml(ny);
@@ -834,7 +842,7 @@
       meddela('Nu står x ensamt: <b><i>x</i> = ' + tal(T.s) + '</b>. Kontrollera nu att svaret stämmer: räkna ut ' + (T.kontrollTva ? 'båda leden' : 'vänster led') + '.', 'ok');
     } else {
       T.steg = 'op'; T.op = null; T.buf = '';
-      meddela((text ? text + ' ' : 'Rätt! ') + 'Vad gör du nu på båda sidor?', 'ok');
+      meddela((text ? text + ' ' : 'Rätt! ') + (flytta() ? flyttFraga() : 'Vad gör du nu på båda sidor?'), 'ok');
     }
   }
   function insatt(s, x) {
@@ -869,7 +877,7 @@
       if (r.ok) return;
       var v = heltal(r.buf, r.xk);
       if (v === null && r.brak) { var mb = /^(-?\d+)\/(\d+)$/.exec(norm(r.buf)); if (mb && +mb[2] !== 0) v = +mb[1] / +mb[2]; var md = /^(-?\d+)[,.](\d+)$/.exec(norm(r.buf)); if (md) v = parseFloat(md[1] + '.' + md[2]); }
-      if (r.buf === '' || r.buf === '-') { allaOk = false; return; }
+      if (r.buf === '' || (r.buf === '-' && !r.xk)) { allaOk = false; return; }
       if (v !== null && Math.abs(v - r.v) < 1e-9) { r.ok = true; r.fel = false; if (r.brak && r.buf.indexOf(',') < 0) r.buf = (r.v < 0 ? '-' : '') + brak(r.v).join('/'); }
       else { r.fel = true; allaOk = false; nagonFel = true; }
     });
