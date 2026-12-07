@@ -180,12 +180,12 @@
   }
 
   /* ---------- balansmetoden: tillåtna drag ---------- */
-  // "subtraherar 3 från båda sidor", "dividerar båda sidor med 2"
+  // "subtraherar 3 från båda leden", "dividerar båda leden med 2"
   function bada(m, t, du) {
     var v = { '+': ['adderar', 'addera'], '-': ['subtraherar', 'subtrahera'], '*': ['multiplicerar', 'multiplicera'], '/': ['dividerar', 'dividera'] }[m.op][du ? 0 : 1];
-    if (m.op === '+') return v + ' ' + t + ' till båda sidor';
-    if (m.op === '-') return v + ' ' + t + ' från båda sidor';
-    return v + ' båda sidor med ' + t;
+    if (m.op === '+') return v + ' ' + t + ' till båda leden';
+    if (m.op === '-') return v + ' ' + t + ' från båda leden';
+    return v + ' båda leden med ' + t;
   }
   var OPNAMN = { '+': ['Addera', 'adderar'], '-': ['Subtrahera', 'subtraherar'], '*': ['Multiplicera', 'multiplicerar'], '/': ['Dividera', 'dividerar'] };
   var OPTECKEN = { '+': '+', '-': MI, '*': '·', '/': '÷' };
@@ -199,26 +199,26 @@
     var m = [];
     if (L.f) {
       m.push({ op: 'exp', tips: 'Multiplicera in parentesen: ' + L.f + ' · x och ' + L.f + ' · ' + (L.p < 0 ? '(' + tal(L.p) + ')' : L.p) + '.' });
-      if (!harX(Rr) && Rr.b % L.f === 0) m.push({ op: '/', n: L.f, x: false, tips: 'Dividera båda sidor med ' + L.f + ' (÷), så försvinner talet framför parentesen.' });
+      if (!harX(Rr) && Rr.b % L.f === 0) m.push({ op: '/', n: L.f, x: false, tips: 'Dividera båda leden med ' + L.f + ' (÷), så försvinner talet framför parentesen.' });
       return m;
     }
     var xL = !!L.a, xR = !!Rr.a;
     if (xL && xR) {
       var min = Math.abs(L.a) < Math.abs(Rr.a) ? L : Rr, mv = bort(min.a, true);
-      mv.tips = (mv.op === '-' ? 'Subtrahera ' : 'Addera ') + opText(mv).slice(2) + (mv.op === '-' ? ' från' : ' till') + ' båda sidor, så finns x bara på ena sidan.';
+      mv.tips = (mv.op === '-' ? 'Subtrahera ' : 'Addera ') + opText(mv).slice(2) + (mv.op === '-' ? ' från' : ' till') + ' båda leden, så finns x bara i ett led.';
       m.push(mv);
-      [L, Rr].forEach(function (s) { if (s.b) { var k = bort(s.b, false); k.tips = (k.op === '-' ? 'Subtrahera ' : 'Addera ') + k.n + (k.op === '-' ? ' från' : ' till') + ' båda sidor, så försvinner ' + tal(s.b) + '.'; k.sek = true; m.push(k); } });
+      [L, Rr].forEach(function (s) { if (s.b) { var k = bort(s.b, false); k.tips = (k.op === '-' ? 'Subtrahera ' : 'Addera ') + k.n + (k.op === '-' ? ' från' : ' till') + ' båda leden, så försvinner ' + tal(s.b) + '.'; k.sek = true; m.push(k); } });
       return m;
     }
     var X = xL ? L : Rr;
     if (X.b) {
       var k2 = bort(X.b, false);
-      k2.tips = (k2.op === '-' ? 'Subtrahera ' : 'Addera ') + k2.n + ' (' + OPTECKEN[k2.op] + ')' + (k2.op === '-' ? ' från' : ' till') + ' båda sidor, så försvinner ' + (X.b > 0 ? '+' : '') + tal(X.b) + ' som står tillsammans med x.';
+      k2.tips = (k2.op === '-' ? 'Subtrahera ' : 'Addera ') + k2.n + ' (' + OPTECKEN[k2.op] + ')' + (k2.op === '-' ? ' från' : ' till') + ' båda leden, så försvinner ' + (X.b > 0 ? '+' : '') + tal(X.b) + ' som står tillsammans med x.';
       m.push(k2);
     } else if (X.d > 1) {
-      m.push({ op: '*', n: X.d, x: false, tips: 'Multiplicera båda sidor med ' + X.d + ' (·), så försvinner bråkstrecket.' });
+      m.push({ op: '*', n: X.d, x: false, tips: 'Multiplicera båda leden med ' + X.d + ' (·), så försvinner bråkstrecket.' });
     } else if (X.a !== 1) {
-      m.push({ op: '/', n: X.a, x: false, tips: 'Dividera båda sidor med ' + tal(X.a) + ' (÷), så blir det ett x.' });
+      m.push({ op: '/', n: X.a, x: false, tips: 'Dividera båda leden med ' + tal(X.a) + ' (÷), så blir det ett x.' });
     }
     return m;
   }
@@ -391,7 +391,7 @@
         if (r.ts.length > 12) return { fel: 'Uttrycket är för långt. Använd högst 12 termer.' };
         return { typ: 'forenkla', egen: true, ts: r.ts, par: r.par, A: A, B: B, visa: tecknaHtml(s), exp: r.ts };
       }
-      if (!delar[0] || !delar[1]) return { fel: 'Det ska stå något på båda sidor om likhetstecknet.' };
+      if (!delar[0] || !delar[1]) return { fel: 'Det ska stå något i båda leden, alltså på båda sidor om likhetstecknet (=).' };
       var l = tolkaLinjar(delar[0]), h = tolkaLinjar(delar[1]);
       if (l.a.n === 0 && h.a.n === 0) return { fel: 'Ekvationen måste innehålla x.' };
       var ka = qa(l.a, Q(-h.a.n, h.a.d)), kb = qa(h.b, Q(-l.b.n, l.b.d));
@@ -439,7 +439,7 @@
       } else {
         T.rader = [{ h: ekvHtml(T.L, T.R) }];
         T.steg = 'op'; T.op = null;
-        T.msg = not + (flytta() ? 'Vilken term vill du <b>flytta över</b> till andra sidan? Tryck på den.' : 'Vad gör du på <b>båda sidor</b>? Välj räknesätt och skriv talet.');
+        T.msg = not + (flytta() ? 'Vilken term vill du <b>flytta över</b> till det andra ledet? Tryck på den.' : 'Vad gör du i <b>båda leden</b>? Välj räknesätt och skriv talet.');
       }
     }
     rita();
@@ -466,8 +466,8 @@
       '<div><span class="v-et">3. Hur vill du räkna?</span><div class="v-seg a-lage"><button data-lage="steg" class="' + (V.lage === 'steg' ? 'on' : '') + '">Steg för steg<small>Ett steg i taget</small></button>' +
       '<button data-lage="sjalv" class="' + (V.lage === 'sjalv' ? 'on' : '') + '">Själv<small>Skriv bara svaret</small></button></div></div></div>';
     }
-    h += ((V.typ === 'ekvation' && V.lage === 'steg') || eg ? '<div class="a-metod"><span class="v-et">' + (eg ? '2. Välj metod för ekvationer' : '4. Välj metod') + '</span><div class="v-seg"><button data-metod="balans" class="' + (V.metod !== 'flytta' || !flyttNiv() ? 'on' : '') + '">Balansmetoden<small>Samma sak på båda sidor</small></button>' +
-        '<button data-metod="flytta" class="' + (V.metod === 'flytta' && flyttNiv() ? 'on' : '') + '"' + (!flyttNiv() ? ' disabled' : '') + '>Flytta över<small>' + (!flyttNiv() ? 'Nivå 3–4 (x i båda leden)' : 'Byter led, byter räknesätt') + '</small></button></div><p class="a-nivtext a-metodtext">' + (V.metod === 'flytta' && flyttNiv() ? '<b>Flytta över:</b> en term som byter led byter räknesätt. + blir ' + MI + ', ' + MI + ' blir +, \u00b7 blir \u00f7. Det är samma sak som balansmetoden, fast kortare. Används när det finns variabeltermer i båda leden.' : '<b>Balansmetoden:</b> gör samma sak på båda sidor av likhetstecknet, så att ekvationen hela tiden är i balans, som en våg.') + '</p></div>' : '') +
+    h += ((V.typ === 'ekvation' && V.lage === 'steg') || eg ? '<div class="a-metod"><span class="v-et">' + (eg ? '2. Välj metod för ekvationer' : '4. Välj metod') + '</span><div class="v-seg"><button data-metod="balans" class="' + (V.metod !== 'flytta' || !flyttNiv() ? 'on' : '') + '">Balansmetoden<small>Samma räknesätt i båda leden</small></button>' +
+        '<button data-metod="flytta" class="' + (V.metod === 'flytta' && flyttNiv() ? 'on' : '') + '"' + (!flyttNiv() ? ' disabled' : '') + '>Flytta över<small>' + (!flyttNiv() ? 'Nivå 3–4 (x i båda leden)' : 'Byter led, byter räknesätt') + '</small></button></div><p class="a-nivtext a-metodtext">' + (V.metod === 'flytta' && flyttNiv() ? '<b>Flytta över:</b> en term som byter led byter räknesätt. + blir ' + MI + ', ' + MI + ' blir +, \u00b7 blir \u00f7. Det är samma sak som balansmetoden, fast kortare. Används när det finns variabeltermer i båda leden.' : '<b>Balansmetoden:</b> gör samma räknesätt med samma tal i båda leden (på båda sidor om likhetstecknet), så att ekvationen hela tiden är i balans, som en våg.') + '</p></div>' : '') +
       '<div class="v-start"><button id="aStart">Starta</button></div></div>';
     R.innerHTML = h;
     R.removeAttribute('data-typ');
@@ -514,7 +514,7 @@
       T.L = S(T.L0.a, T.L0.b, T.L0.d, T.L0.f, T.L0.p); T.R = S(T.R0.a, T.R0.b, T.R0.d, T.R0.f, T.R0.p);
       T.rader = [{ h: ekvHtml(T.L, T.R) }];
       if (V.lage === 'sjalv') { T.steg = 'sjalv'; T.rutor = [{ v: T.s, buf: '' }]; T.msg = 'Lös ekvationen på papper och skriv vad x är.'; }
-      else { T.steg = 'op'; T.op = null; T.msg = flytta() ? 'Vilken term vill du <b>flytta över</b> till andra sidan? Tryck på den.' : 'Vad gör du på <b>båda sidor</b>? Välj räknesätt och skriv talet.'; }
+      else { T.steg = 'op'; T.op = null; T.msg = flytta() ? 'Vilken term vill du <b>flytta över</b> till det andra ledet? Tryck på den.' : 'Vad gör du i <b>båda leden</b>? Välj räknesätt och skriv talet.'; }
     }
     rita();
   }
@@ -635,7 +635,7 @@
       ['+', '-', '*', '/'].forEach(function (o) {
         h += '<button data-op="' + o + '" class="op-' + ({ '+': 'add', '-': 'sub', '*': 'mul', '/': 'div' })[o] + (T.op === o ? ' on' : '') + '"><b>' + OPTECKEN[o] + '</b><span>' + OPNAMN[o][0] + '</span></button>';
       });
-      h += '</div><div class="a-bada"><span>På båda sidor:</span><span class="a-opv">' + (T.op ? OPTECKEN[T.op] : '?') + '</span><span class="a-ruta sel bred">' + (T.buf ? T.buf.replace(/x/g, '<i>x</i>') : '&nbsp;') + '</span></div>';
+      h += '</div><div class="a-bada"><span>I båda leden:</span><span class="a-opv">' + (T.op ? OPTECKEN[T.op] : '?') + '</span><span class="a-ruta sel bred">' + (T.buf ? T.buf.replace(/x/g, '<i>x</i>') : '&nbsp;') + '</span></div>';
       h += '<div class="up-knappar a-knappar">' + (T.L.f ? '<button class="up-angra" id="aExp">Multiplicera in parentesen</button>' : '') + '<button class="up-angra" id="aTips">Tips</button></div></div>';
       h += '<div class="up-pad-wrap">' + tangenter('op') + '</div></div>';
     } else if (T.steg === 'fyll' || T.steg === 'flytt' || T.steg === 'exp' || T.steg === 'exp2' || T.steg === 'xsum' || T.steg === 'ksum' || T.steg === 'kontroll' || T.steg === 'sjalv') {
@@ -718,7 +718,7 @@
   }
   function fortsatt(m) {
     var nL = tillamp(T.L, m), nR = tillamp(T.R, m);
-    // raden med draget på båda sidor
+    // raden med draget i båda leden
     if (m.op === 'exp') T.opRad = '';
     else if (flytta()) T.opRad = T.flyttRad;
     else {
@@ -789,7 +789,7 @@
     T.flyttMall = T.flyttFran === 'R' ? '<span class="sd">' + tillH + '</span><span class="lk">=</span><span class="sd">' + fH + '</span>' : '<span class="sd">' + fH + '</span><span class="lk">=</span><span class="sd">' + tillH + '</span>';
     T.rutor = [{ v: v, xk: xk, buf: '' }]; T.akt = 0; T.steg = 'flytt';
     var vad = m.op === '+' || m.op === '-' ? 'Termen byter led och byter räknesätt: ' + (m.op === '-' ? '+ blir ' + MI : MI + ' blir +') : (m.op === '/' ? 'Talet multipliceras med x. När det byter led byter det räknesätt: \u00b7 blir \u00f7' : 'x divideras med talet. När det byter led byter det räknesätt: \u00f7 blir \u00b7');
-    meddela(vad + '. Skriv ' + (m.op === '+' || m.op === '-' ? 'termen med sitt nya tecken' : 'talet') + ' på andra sidan.', 'ok');
+    meddela(vad + '. Skriv ' + (m.op === '+' || m.op === '-' ? 'termen med sitt nya tecken' : 'talet') + ' i det andra ledet.', 'ok');
     T.flyttSymb = symb;
     rita();
   }
@@ -798,7 +798,7 @@
     var X = harX(T.L) && !harX(T.R) ? T.L : (harX(T.R) && !harX(T.L) ? T.R : null);
     if (X && !X.b && !X.f && X.d > 1) return 'Nu ska <i>x</i> stå ensamt. Tryck på talet som <i>x</i> divideras med, så flyttar du över det.';
     if (X && !X.b && !X.f) return 'Nu ska <i>x</i> stå ensamt. Tryck på talet som multipliceras med <i>x</i>, så flyttar du över det.';
-    return 'Vilken term vill du <b>flytta över</b> till andra sidan? Tryck på den.';
+    return 'Vilken term vill du <b>flytta över</b> till det andra ledet? Tryck på den.';
   }
   function flyttKlar() {
     var r = T.rutor[0], m = T.flyttM;
@@ -837,7 +837,7 @@
     if (varForenkla && !loses(T.L, T.R)) {
       T.flyttOK = !!(T.L.a && T.R.a);
       T.steg = 'op'; T.op = null; T.buf = '';
-      meddela('Rätt! Nu är leden förenklade. ' + (flytta() ? 'Vilken term vill du <b>flytta över</b>? Tryck på den.' : 'Vad gör du på <b>båda sidor</b>?'), 'ok');
+      meddela('Rätt! Nu är leden förenklade. ' + (flytta() ? 'Vilken term vill du <b>flytta över</b>? Tryck på den.' : 'Vad gör du i <b>båda leden</b>?'), 'ok');
       return;
     }
     if (loses(T.L, T.R) && !Number.isInteger(T.s)) {
@@ -851,7 +851,7 @@
       meddela('Nu står x ensamt: <b><i>x</i> = ' + tal(T.s) + '</b>. Kontrollera nu att svaret stämmer: räkna ut ' + (T.kontrollTva ? 'båda leden' : 'vänster led') + '.', 'ok');
     } else {
       T.steg = 'op'; T.op = null; T.buf = '';
-      meddela((text ? text + ' ' : 'Rätt! ') + (flytta() ? flyttFraga() : 'Vad gör du nu på båda sidor?'), 'ok');
+      meddela((text ? text + ' ' : 'Rätt! ') + (flytta() ? flyttFraga() : 'Vad gör du nu i båda leden?'), 'ok');
     }
   }
   function insatt(s, x) {
@@ -902,7 +902,7 @@
       else if (T.steg === 'exp2') fx = 'Multiplicera talet framför parentesen med varje term inuti. Tänk på tecknen: ' + MI + ' gånger ' + MI + ' blir +.';
       else if (T.forenklaLed) fx = 'Förenkla varje led för sig: samla variabeltermerna och siffertermerna, och multiplicera in parenteser.';
       else if (T.rutor.some(function (r) { return r.brak && r.fel; })) fx = T.rutor.some(function (r) { return r.brak && r.fel && r.buf.indexOf(',') >= 0 && !decimal(r.v); }) ? 'Det här svaret går inte att skriva exakt som decimaltal. Skriv det som bråk med snedstreck, till exempel 7/3.' : 'Svaret blir inte ett heltal. Skriv det som bråk (till exempel 21/2) eller som decimaltal (till exempel 10,5).';
-      else fx = 'Rutan som är röd stämmer inte. Gör samma sak med varje tal och räkna igen.';
+      else fx = (flytta() ? 'Rutan som är röd stämmer inte. Räkna ut ledet igen.' : 'Rutan som är röd stämmer inte. Gör samma räknesätt med varje term i båda leden och räkna igen.');
       if (T.steg === 'sjalv' && T.forsok >= 2) T.visaSvar = true;
       meddela(fx, 'fel');
       // flytta markeringen till första felaktiga rutan
@@ -995,7 +995,7 @@
   }
   function flyttTips(d) {
     if (d.op === 'exp') return d.tips;
-    if (d.op === '+' || d.op === '-') return 'Flytta ' + (d.op === '-' ? '+' : MI) + (d.x ? (d.n === 1 ? '' : d.n) + 'x' : d.n) + ' till andra sidan. Tryck på den termen.';
+    if (d.op === '+' || d.op === '-') return 'Flytta ' + (d.op === '-' ? '+' : MI) + (d.x ? (d.n === 1 ? '' : d.n) + 'x' : d.n) + ' till det andra ledet. Tryck på den termen.';
     if (d.op === '/') return 'Flytta talet ' + d.n + ' som multipliceras med x. Tryck på det.';
     return 'Flytta talet ' + d.n + ' under bråkstrecket. Tryck på det.';
   }
@@ -1010,7 +1010,7 @@
   function tips() {
     var g = drag(T.L, T.R).filter(function (d) { return !d.sek; });
     T.fel++;
-    meddela('Tips: ' + (g[0] ? (flytta() ? flyttTips(g[0]) : g[0].tips) : 'Försök få x ensamt på ena sidan.'), 'vx');
+    meddela('Tips: ' + (g[0] ? (flytta() ? flyttTips(g[0]) : g[0].tips) : 'Försök få x ensamt i ett av leden.'), 'vx');
     rita();
   }
   function nasta() {
